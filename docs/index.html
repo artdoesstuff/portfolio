@@ -628,6 +628,38 @@
       border-color: var(--badge-private-border);
     }
 
+    .vis-experiment {
+      background: rgba(251, 191, 36, 0.12);
+      color: #fcd34d;
+      border-color: rgba(251, 191, 36, 0.35);
+    }
+
+    .vis-archived {
+      background: rgba(148, 163, 184, 0.12);
+      color: #a5a1ba;
+      border-color: rgba(148, 163, 184, 0.28);
+    }
+
+    .dump-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .dump-card-archived {
+      opacity: 0.84;
+    }
+
+    .dump-card-archived:hover {
+      opacity: 1;
+    }
+
+    .status-label-muted {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
     .repo-desc {
       margin: 0;
       font-size: 13.5px;
@@ -961,6 +993,7 @@
       .sidebar { position: static; }
       .pfp-wrap { width: 136px; }
       .pinned-grid,
+      .dump-grid,
       .stack-grid { grid-template-columns: 1fr; }
       .stats-strip { grid-template-columns: 1fr; }
     }
@@ -977,6 +1010,9 @@
       <div class="topbar-actions">
         <a class="icon-btn" href="https://github.com/artdoesstuff" target="_blank" rel="noopener noreferrer">
           GitHub
+        </a>
+        <a class="icon-btn" href="https://youtube.com/@artdoesstuff/" target="_blank" rel="noopener noreferrer">
+          YouTube
         </a>
         <a class="icon-btn" href="https://artdoesstuff.itch.io/" target="_blank" rel="noopener noreferrer">
           itch.io
@@ -1019,6 +1055,10 @@
             <svg class="info-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
             <a href="https://artdoesstuff.itch.io/" target="_blank" rel="noopener noreferrer">artdoesstuff.itch.io</a>
           </li>
+          <li>
+            <svg class="info-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            <a href="https://youtube.com/@artdoesstuff/" target="_blank" rel="noopener noreferrer">youtube.com/@artdoesstuff</a>
+          </li>
         </ul>
 
         <div class="org-section">
@@ -1040,6 +1080,9 @@
         </button>
         <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="repos">
           Repositories <span class="tab-count" id="repo-tab-count">10</span>
+        </button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="dump">
+          Project Dump <span class="tab-count" id="dump-tab-count">39</span>
         </button>
         <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="stack">
           Stack &amp; Tools
@@ -1113,7 +1156,35 @@
         <div class="repo-list" id="repo-list"></div>
       </section>
 
-      <!-- TAB 3: STACK & TOOLS -->
+      <!-- TAB 3: PROJECT DUMP -->
+      <section class="tab-panel" id="panel-dump" role="tabpanel">
+        <div class="card" style="padding: 18px 20px;">
+          <div class="section-head" style="margin-bottom: 10px;">
+            <h2>Project Dump</h2>
+            <span class="status-label-muted" id="dump-shown-count">39 projects</span>
+          </div>
+          <p class="repo-desc" style="margin-bottom: 14px;">
+            Complete index of active projects, experiments, libraries, and archived builds. Sorted by status, then alphabetically.
+          </p>
+          <div class="repo-controls">
+            <div class="search-wrap">
+              <input type="text" id="dump-search" class="search-input" placeholder="Search project dump by name, description, or tech..." aria-label="Filter project dump">
+              <button type="button" id="dump-search-clear" class="search-clear" aria-label="Clear project dump search">&times;</button>
+            </div>
+          </div>
+          <div class="filter-pills" id="dump-status-filters" style="margin-top: 12px;">
+            <button type="button" class="filter-pill active" data-status="all">All (39)</button>
+            <button type="button" class="filter-pill" data-status="Public">Public</button>
+            <button type="button" class="filter-pill" data-status="Private">Private</button>
+            <button type="button" class="filter-pill" data-status="Experiment">Experiment</button>
+            <button type="button" class="filter-pill" data-status="Archived">Archived</button>
+          </div>
+        </div>
+
+        <div class="dump-grid" id="dump-list"></div>
+      </section>
+
+      <!-- TAB 4: STACK & TOOLS -->
       <section class="tab-panel" id="panel-stack" role="tabpanel">
         <div class="stack-grid">
           <div class="card stack-card">
@@ -1313,17 +1384,17 @@
         {
           id: 'void-inc',
           name: 'Void.INC',
-          subtitle: '',
+          subtitle: 'Rewriting to VOID.OS',
           pinned: false,
           visibility: 'Public',
           language: 'C++',
           langColor: '#f34b7d',
           url: 'https://github.com/artdoesstuff/Void.INC',
-          desc: 'An incremental "terminal" based in the Messy Void Universe, written in C++ and SFML 3.0.0. The company where it all began.',
-          tags: ['C++17', 'SFML 3', 'Game Dev'],
+          desc: 'An incremental "terminal" game in the Messy Void Universe built with C++ and SDL3, featuring four prestige layers, Cask binary saves, and a Wauvio-CPP soundtrack. Currently being rewritten into VOID.OS.',
+          tags: ['C++17', 'SDL3', 'Cask', 'Wauvio-CPP', 'Game Dev'],
           highlights: [
-            'Built with C++ and SFML 3.0.0.',
-            'Foundational incremental terminal entry in the Messy Void Universe.'
+            'Four prestige layers (Fragmentation, Singularity, Convergence, Nullification) with Cask binary saves and a Wauvio-CPP soundtrack.',
+            'Foundational entry in the Messy Void Universe, currently being rewritten into VOID.OS.'
           ]
         },
         {
@@ -1360,11 +1431,295 @@
         }
       ];
 
+      const DUMP_STATUS_ORDER = { Public: 0, Private: 1, Experiment: 2, Archived: 3 };
+
+      const DUMP_PROJECTS = [
+        // Public
+        {
+          name: 'Wauvio-CPP',
+          status: 'Public',
+          desc: 'A header-only C++17 library for creating audio, music, SFX, and Japanese vocals programmatically — prioritising full flexibility, customisability, and the tools needed for (almost) every kind of audio workload, from raw DSP to mastered multi-format output.',
+          chips: ['C++17', 'Header-Only', 'DSP', 'Vocal Synth'],
+          url: 'https://github.com/artdoesstuff/Wauvio-CPP'
+        },
+        {
+          name: 'Melovio Studio',
+          status: 'Public',
+          desc: 'Cross-platform C++20 DAW with a lock-free real-time audio engine, Wauvio Vocal (Yune engine) vocal synthesis, MIDI piano roll, 442 modeled instruments, spectral mastering, and integrated MASL GPU animation scripting.',
+          chips: ['C++20', 'SDL3', 'Dear ImGui', 'Wauvio-CPP'],
+          url: 'https://github.com/artdoesstuff/Melovio-Studio'
+        },
+        {
+          name: 'MASL',
+          status: 'Public',
+          desc: 'Deterministic motion-graphics scripting language for music videos, kinetic typography, and procedural 2D/2.5D animation via an OpenGL 3.3 SDF pipeline with CJK font atlases and custom GLSL post-processing.',
+          chips: ['C++17', 'DSL', 'OpenGL 3.3', 'GLSL'],
+          url: 'https://github.com/artdoesstuff/MASL'
+        },
+        {
+          name: 'Cask',
+          status: 'Public',
+          desc: 'Single-header C++17 binary serialization library with atomic saves, portable little-endian encoding, RTTI-free type checks, CRC-32 verification, and built-in LZ77 compression.',
+          chips: ['C++17', 'Header-Only', 'Serialization'],
+          url: 'https://github.com/artdoesstuff/Cask'
+        },
+        {
+          name: 'Coverio',
+          status: 'Public',
+          desc: 'Zero-dependency C++20 deterministic album cover & live-FFT procedural video generator. Part of the Wauvio ecosystem.',
+          chips: ['C++20', 'CLI', 'FFT', 'FFmpeg'],
+          url: 'https://github.com/artdoesstuff/Coverio'
+        },
+        {
+          name: 'Lost in the Dark',
+          status: 'Public',
+          desc: 'A procedural 2.5D/3D psychological cave survival horror game built in C++20, SDL3, OpenGL 3.3, and Wauvio-CPP — zero external art or audio assets.',
+          chips: ['C++20', 'SDL3', 'OpenGL 3.3', 'Wauvio-CPP'],
+          url: 'https://github.com/artdoesstuff/lost-in-the-dark'
+        },
+        {
+          name: 'Void.INC',
+          status: 'Public',
+          desc: 'An incremental "terminal" game in the Messy Void Universe built with C++ and SDL3, featuring four prestige layers, Cask binary saves, and a Wauvio-CPP soundtrack. Currently being rewritten into VOID.OS.',
+          chips: ['C++17', 'SDL3', 'Cask', 'Wauvio-CPP'],
+          url: 'https://github.com/artdoesstuff/Void.INC'
+        },
+        {
+          name: 'Pandemonium',
+          status: 'Public',
+          desc: 'A web-based, lightweight audio visualiser. Load a track, add images, and watch your music come alive.',
+          chips: ['HTML', 'CSS', 'JavaScript'],
+          url: 'https://github.com/artdoesstuff/Pandemonium'
+        },
+        {
+          name: 'Eris',
+          status: 'Public',
+          desc: 'A DSL designed specifically for indie game developers with built-in graphics rendering, game mathematics and physics, audio synthesis, and more. Transpiles directly to C++ for native speed without verbose syntax.',
+          chips: ['C++', 'DSL', 'Compiler'],
+          url: 'https://github.com/artdoesstuff/Eris'
+        },
+        // Private
+        {
+          name: 'YWUTG',
+          status: 'Private',
+          desc: 'Multi-mode rhythm game that plays .osu/.osz beatmaps across 4K Mania, Hybrid 3+2, Not Taiko, and CROSS, with custom mods, variable playback rates, replay watching, global PP leaderboards, and 40 profile medals.',
+          chips: ['C++17', 'SDL3', 'SFML 3', 'OpenGL', 'Vulkan', 'SQLite'],
+          url: 'https://github.com/artdoesstuff/you-wont-understand-this-game'
+        },
+        // Experiments
+        {
+          name: 'Aurora',
+          status: 'Experiment',
+          desc: 'CLI audio visualiser with custom background and music-video support, converting PNG/MP4 media into ANSI escape-coloured ASCII frames.',
+          chips: ['CLI', 'Audio Visualiser', 'ASCII / ANSI'],
+          url: ''
+        },
+        {
+          name: 'Century-APP',
+          status: 'Experiment',
+          desc: 'Desktop worldbuilding studio for creating and tracking consistent fictional worlds, lore, and creative writing details.',
+          chips: ['C++', 'SDL2', 'Dear ImGui'],
+          url: 'https://github.com/Century'
+        },
+        {
+          name: 'Clockwork',
+          status: 'Experiment',
+          desc: 'A 2.5D puzzle game about shifting perspectives, built entirely around time.',
+          chips: ['C++', 'SDL3'],
+          url: ''
+        },
+        {
+          name: 'Deep',
+          status: 'Experiment',
+          desc: 'An incremental interplanetary mining game playable directly through your CLI.',
+          chips: ['C99', 'CLI', 'Game'],
+          url: 'https://github.com/artdoesstuff/Deep'
+        },
+        {
+          name: 'Eris (Chess Engine)',
+          status: 'Experiment',
+          desc: 'A chess engine with mouse and keyboard automation support. Never publicly released for ethical and fair-play reasons (unrelated to the Eris language or Eris system).',
+          chips: ['C++20', 'Chess Engine'],
+          url: ''
+        },
+        {
+          name: 'Eris Terrain Engine',
+          status: 'Experiment',
+          desc: 'A GUI-based terrain and tilemap editing tool for Eris that outputs Eris terrain code files.',
+          chips: ['C++', 'Eris'],
+          url: ''
+        },
+        {
+          name: 'Existential',
+          status: 'Experiment',
+          desc: 'A space logistics and cargo web game.',
+          chips: ['Web', 'HTML / JS', 'Game'],
+          url: ''
+        },
+        {
+          name: 'Raymarcher',
+          status: 'Experiment',
+          desc: 'A raymarching engine for creating procedural graphics with C++ and Eris.',
+          chips: ['C++', 'Eris', 'Graphics'],
+          url: ''
+        },
+        {
+          name: 'RustyCapy',
+          status: 'Experiment',
+          desc: 'Rust rewrite of Capycapy, a 2D artwork and sprite editor.',
+          chips: ['Rust', '2D Art'],
+          url: ''
+        },
+        {
+          name: 'Spectra',
+          status: 'Experiment',
+          desc: 'Spectral, spectrogram, and waveform audio analysis and comparison software with real-time capture and loudness/stereo metering.',
+          chips: ['C++17', 'Qt6', 'CMake', 'miniaudio', 'stb_vorbis'],
+          url: 'https://github.com/artdoesstuff/Spectra'
+        },
+        // Archived
+        {
+          name: 'Ages',
+          status: 'Archived',
+          desc: 'Discord RPG bot with classes, skill trees, and a complex economy system. Discontinued almost 4 months after initial development.',
+          chips: ['Python', 'Discord.py'],
+          url: ''
+        },
+        {
+          name: 'Athaza',
+          status: 'Archived',
+          desc: 'Discord RPG and general-purpose bot. Discontinued almost a year after initial development.',
+          chips: ['Python', 'Discord.py'],
+          url: ''
+        },
+        {
+          name: 'Barrage',
+          status: 'Archived',
+          desc: 'Touhou-inspired bullet hell game built with C++ and SFML 3, relying on Behave, Camcorder, Particles, Patterns, and Replay.',
+          chips: ['C++17', 'SFML 3'],
+          url: ''
+        },
+        {
+          name: 'Behave',
+          status: 'Archived',
+          desc: 'Game AI behaviour library written for and tested in Barrage and Hedgey.',
+          chips: ['C++17', 'AI', 'Library'],
+          url: ''
+        },
+        {
+          name: 'Bubble Incremental',
+          status: 'Archived',
+          desc: 'A heavily scope-crept incremental game discontinued due to art constraints and an unmaintainable codebase.',
+          chips: ['C++', 'SFML'],
+          url: ''
+        },
+        {
+          name: 'Camcorder',
+          status: 'Archived',
+          desc: 'Engine-agnostic camera control library written for and tested in Barrage and Hedgey.',
+          chips: ['C++17', 'Camera', 'Library'],
+          url: ''
+        },
+        {
+          name: 'Capycapy',
+          status: 'Archived',
+          desc: 'A GUI application for drawing and editing 2D artwork with a built-in sprite editor, exporting to GIFs, PNGs, and JSON sprite sheets.',
+          chips: ['Python', 'PyQt6'],
+          url: ''
+        },
+        {
+          name: 'Century-WEB',
+          status: 'Archived',
+          desc: 'Earlier web-based predecessor to Century-APP that was scrapped quickly after deciding against web dev.',
+          chips: ['Web'],
+          url: ''
+        },
+        {
+          name: 'Dementophobia',
+          status: 'Archived',
+          desc: 'First game project, built with C# in Unity. Abandoned due to technical limitations at the time, with no plans to revive it.',
+          chips: ['C#', 'Unity'],
+          url: ''
+        },
+        {
+          name: 'Eris Audio Synthesiser',
+          status: 'Archived',
+          desc: 'GUI-based audio synthesis tool for Eris that exported Eris audio code files (later evolved into Wauvio).',
+          chips: ['C++', 'Eris'],
+          url: ''
+        },
+        {
+          name: 'Hedgey',
+          status: 'Archived',
+          desc: 'An upgraded successor to Barrage with an outdoors and insects theme, built on Behave, Camcorder, Particles, Patterns, and Replay.',
+          chips: ['C++17', 'SFML 3'],
+          url: ''
+        },
+        {
+          name: 'Luminescent',
+          status: 'Archived',
+          desc: 'Discord RPG remake based on Athaza. Discontinued shortly after initial development due to raw scope.',
+          chips: ['Python', 'Discord.py'],
+          url: ''
+        },
+        {
+          name: 'Markdown2HTML',
+          status: 'Archived',
+          desc: 'A simple GUI application to convert Markdown to HTML and vice versa.',
+          chips: ['Python', 'PyQt6'],
+          url: ''
+        },
+        {
+          name: 'Melovio',
+          status: 'Archived',
+          desc: 'Predecessor to Melovio Studio — a dedicated vocal synthesiser DAW similar to OpenUTAU.',
+          chips: ['C++', 'CMake', 'Vocal Synth'],
+          url: ''
+        },
+        {
+          name: 'No Name',
+          status: 'Archived',
+          desc: 'A psychological/survival horror game based in the Messy Void Universe, written in C++ and SFML 3.0.0.',
+          chips: ['C++', 'SFML 3'],
+          url: ''
+        },
+        {
+          name: 'Particles',
+          status: 'Archived',
+          desc: 'A particle engine library written for and tested in Barrage and Hedgey.',
+          chips: ['C++17', 'VFX', 'Library'],
+          url: ''
+        },
+        {
+          name: 'Patterns',
+          status: 'Archived',
+          desc: 'A preset mathematical pattern library made specifically for Barrage and Hedgey.',
+          chips: ['C++17', 'Math', 'Library'],
+          url: ''
+        },
+        {
+          name: 'Replay',
+          status: 'Archived',
+          desc: 'A library that records application input/data and replays moves for macros and replay videos, built for Barrage and Hedgey.',
+          chips: ['C++17', 'Replay', 'Library'],
+          url: ''
+        },
+        {
+          name: 'SimpleDat',
+          status: 'Archived',
+          desc: 'Legacy header-only binary serialisation library. Later overhauled and rebranded into Cask.',
+          chips: ['C++17', 'Header-Only'],
+          url: ''
+        }
+      ];
+
       const state = {
         tab: 'overview',
         search: '',
         visibility: 'all',
-        sort: 'featured'
+        sort: 'featured',
+        dumpSearch: '',
+        dumpStatus: 'all'
       };
 
       // Elements
@@ -1376,6 +1731,11 @@
       const searchClear = document.getElementById('search-clear');
       const sortSelect = document.getElementById('repo-sort');
       const visFilters = document.getElementById('visibility-filters');
+      const dumpList = document.getElementById('dump-list');
+      const dumpSearch = document.getElementById('dump-search');
+      const dumpSearchClear = document.getElementById('dump-search-clear');
+      const dumpStatusFilters = document.getElementById('dump-status-filters');
+      const dumpShownCount = document.getElementById('dump-shown-count');
       const modal = document.getElementById('repo-modal');
 
       let toastTimer = null;
@@ -1415,6 +1775,7 @@
       const panels = {
         overview: document.getElementById('panel-overview'),
         repos: document.getElementById('panel-repos'),
+        dump: document.getElementById('panel-dump'),
         stack: document.getElementById('panel-stack')
       };
 
@@ -1565,9 +1926,96 @@
       modal.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
 
+      // Render Project Dump
+      function dumpBadgeClass(status) {
+        if (status === 'Public') return 'vis-public';
+        if (status === 'Private') return 'vis-private';
+        if (status === 'Experiment') return 'vis-experiment';
+        return 'vis-archived';
+      }
+
+      function renderDump() {
+        const q = state.dumpSearch.trim().toLowerCase();
+        const items = DUMP_PROJECTS
+          .filter((p) => {
+            if (state.dumpStatus !== 'all' && p.status !== state.dumpStatus) return false;
+            if (!q) return true;
+            const hay = (p.name + ' ' + p.desc + ' ' + p.chips.join(' ') + ' ' + p.status).toLowerCase();
+            return hay.includes(q);
+          })
+          .sort((a, b) => {
+            const diff = (DUMP_STATUS_ORDER[a.status] ?? 99) - (DUMP_STATUS_ORDER[b.status] ?? 99);
+            if (diff !== 0) return diff;
+            return a.name.localeCompare(b.name);
+          });
+
+        dumpShownCount.textContent = items.length + (items.length === 1 ? ' project' : ' projects');
+        dumpList.innerHTML = '';
+
+        if (items.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-state';
+          empty.style.gridColumn = '1 / -1';
+          empty.innerHTML = 'No projects match <strong>"' + q.replace(/</g, '&lt;') + '"</strong>.';
+          dumpList.appendChild(empty);
+          return;
+        }
+
+        items.forEach((p) => {
+          const card = document.createElement('article');
+          card.className = 'repo-card' + (p.status === 'Archived' ? ' dump-card-archived' : '');
+          const titleHtml = p.url
+            ? '<a class="repo-name" href="' + p.url + '" target="_blank" rel="noopener noreferrer">' + p.name + '</a>'
+            : '<span class="repo-name" style="color:var(--text-primary);cursor:default;">' + p.name + '</span>';
+          const footerRight = p.url
+            ? '<a class="mini-btn" href="' + p.url + '" target="_blank" rel="noopener noreferrer">GitHub &nearr;</a>'
+            : '<span class="status-label-muted">' + (p.status === 'Archived' ? 'Archived' : 'Local / Unreleased') + '</span>';
+
+          card.innerHTML =
+            '<div class="repo-top">' +
+              '<div class="repo-title-group">' + titleHtml + '</div>' +
+              '<span class="vis-badge ' + dumpBadgeClass(p.status) + '">' + p.status + '</span>' +
+            '</div>' +
+            '<p class="repo-desc">' + p.desc + '</p>' +
+            '<div class="tag-row">' +
+              p.chips.map((c) => '<span class="tag-chip">' + c + '</span>').join('') +
+            '</div>' +
+            '<div class="repo-footer">' +
+              '<span class="status-label-muted">' + p.chips[0] + '</span>' +
+              '<div class="card-actions">' + footerRight + '</div>' +
+            '</div>';
+          dumpList.appendChild(card);
+        });
+      }
+
+      dumpSearch.addEventListener('input', () => {
+        state.dumpSearch = dumpSearch.value;
+        dumpSearchClear.classList.toggle('visible', state.dumpSearch.length > 0);
+        renderDump();
+      });
+
+      dumpSearchClear.addEventListener('click', () => {
+        dumpSearch.value = '';
+        state.dumpSearch = '';
+        dumpSearchClear.classList.remove('visible');
+        renderDump();
+        dumpSearch.focus();
+      });
+
+      dumpStatusFilters.addEventListener('click', (e) => {
+        const btn = e.target.closest('.filter-pill');
+        if (!btn) return;
+        state.dumpStatus = btn.dataset.status;
+        dumpStatusFilters.querySelectorAll('.filter-pill').forEach((p) => {
+          p.classList.toggle('active', p === btn);
+        });
+        renderDump();
+      });
+
       // Initial render
       renderPinned();
       renderRepos();
+      renderDump();
     })();
   </script>
 </body>
